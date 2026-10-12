@@ -1,0 +1,128 @@
+.nav {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  z-index: 60;
+  background-color: color-mix(in srgb, var(--noir-bg) 84%, #000 16%);
+  backdrop-filter: blur(18px) saturate(1.2);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  border-block-start: 1px solid var(--noir-line-soft);
+  /* Room for the iPhone home indicator. */
+  padding-block-end: var(--noir-safe-bottom);
+}
+
+.list {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-around;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  height: var(--noir-nav-h);
+}
+
+.item {
+  flex: 1 1 0;
+  display: flex;
+}
+
+.button {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  width: 100%;
+  min-height: var(--noir-nav-h);
+  padding: var(--noir-space-2) 2px;
+  border: 0;
+  background: transparent;
+  color: var(--noir-text-3);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color var(--noir-duration) var(--noir-ease);
+}
+
+.button:active {
+  color: var(--noir-text-2);
+}
+
+.iconWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 28px;
+}
+
+.icon {
+  transition: transform var(--noir-duration) var(--noir-ease);
+}
+
+.button:active .icon {
+  transform: scale(0.9);
+}
+
+.text {
+  font-size: var(--noir-fs-xs);
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.english {
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  opacity: 0.62;
+  line-height: 1.1;
+  margin-top: 1px;
+}
+
+.active {
+  color: var(--noir-text);
+}
+
+.active::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  inset-inline: 50%;
+  width: 26px;
+  height: 2px;
+  border-radius: var(--noir-radius-pill);
+  background-color: var(--noir-accent-strong);
+  box-shadow: 0 0 10px var(--noir-accent-soft);
+  transform: translateX(50%);
+  /* In RTL `translateX(50%)` moves the bar the right way; keep it centered. */
+  inset-inline-start: calc(50% - 13px);
+  inset-inline-end: auto;
+}
+
+.active .icon {
+  color: var(--noir-accent-strong);
+}
+
+.pulse {
+  position: absolute;
+  top: -2px;
+  inset-inline-end: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--noir-success);
+  box-shadow: 0 0 0 3px var(--noir-success-soft);
+  animation: pulse 1.8s var(--noir-ease) infinite;
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.45;
+  }
+}

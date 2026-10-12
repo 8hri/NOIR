@@ -1,0 +1,93 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--noir-radius);
+  background-color: transparent;
+  color: var(--noir-text-2);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--noir-duration) var(--noir-ease),
+    color var(--noir-duration) var(--noir-ease),
+    transform var(--noir-duration) var(--noir-ease);
+}
+
+/* The visual glyph size differs from the touch target size: padding extends
+ * the hit area to 44px without making the icon itself look chunky. */
+.md {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 10px;
+}
+
+.sm {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 8px;
+  border-radius: var(--noir-radius-s);
+}
+
+.button:active {
+  transform: scale(0.92);
+}
+
+.button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.default {
+  background-color: var(--noir-elevated);
+  border-color: var(--noir-line-soft);
+  color: var(--noir-text-2);
+}
+
+.default:active {
+  background-color: var(--noir-elevated-2);
+  color: var(--noir-text);
+}
+
+.ghost {
+  background-color: transparent;
+  color: var(--noir-text-3);
+}
+
+.ghost:active {
+  background-color: rgba(255, 255, 255, 0.06);
+  color: var(--noir-text);
+}
+
+.danger {
+  background-color: var(--noir-danger-soft);
+  color: #e0a096;
+}
+
+.danger:active {
+  background-color: color-mix(in srgb, var(--noir-danger) 28%, transparent);
+  color: #f0b8b0;
+}
+
+.accent {
+  background-color: var(--noir-accent-soft);
+  color: #aec2b4;
+}
+
+.accent:active {
+  background-color: color-mix(in srgb, var(--noir-accent) 34%, transparent);
+  color: #e6efe7;
+}
+
+/* Used by the completed-state toggle: quieter than `accent`, still visible. */
+.subtle {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--noir-line-soft);
+  color: var(--noir-text-3);
+}
+
+.subtle:active {
+  background-color: rgba(255, 255, 255, 0.09);
+  color: var(--noir-text-2);
+}

@@ -1,0 +1,81 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-block-end: var(--noir-space-4);
+}
+
+.field:last-child {
+  margin-block-end: 0;
+}
+
+.label {
+  font-size: var(--noir-fs-sm);
+  font-weight: 600;
+  color: var(--noir-text-2);
+  padding-inline-start: 2px;
+}
+
+.required {
+  color: var(--noir-danger);
+}
+
+.input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px var(--noir-space-3);
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--noir-line-soft);
+  border-radius: var(--noir-radius);
+  color: var(--noir-text);
+  font-family: var(--noir-font-fa);
+  font-size: var(--noir-fs-body);
+  line-height: 1.45;
+  transition:
+    border-color var(--noir-duration) var(--noir-ease),
+    background-color var(--noir-duration) var(--noir-ease);
+  /* iOS: prevent the page from zooming on focus. */
+  font-size: max(16px, var(--noir-fs-body));
+}
+
+.input::placeholder {
+  color: var(--noir-text-3);
+  opacity: 0.85;
+}
+
+.input:hover:not(:focus-visible) {
+  border-color: var(--noir-line);
+}
+
+.input:focus-visible {
+  border-color: var(--noir-accent-ring);
+  background-color: rgba(0, 0, 0, 0.42);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--noir-accent-soft);
+}
+
+.textarea {
+  min-height: 76px;
+  resize: vertical;
+}
+
+.invalid {
+  border-color: color-mix(in srgb, var(--noir-danger) 62%, transparent);
+}
+
+.invalid:focus-visible {
+  box-shadow: 0 0 0 3px var(--noir-danger-soft);
+}
+
+.hint {
+  font-size: var(--noir-fs-xs);
+  color: var(--noir-text-3);
+  padding-inline-start: 2px;
+}
+
+.error {
+  font-size: var(--noir-fs-xs);
+  font-weight: 600;
+  color: #e5a298;
+  padding-inline-start: 2px;
+}

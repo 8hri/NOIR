@@ -1,0 +1,234 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--noir-space-5);
+  padding: var(--noir-space-4) var(--noir-space-4) var(--noir-space-7);
+}
+
+.header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--noir-space-3);
+  padding-block-start: var(--noir-space-3);
+}
+
+.headerCopy {
+  min-width: 0;
+}
+
+.title {
+  font-size: var(--noir-fs-display);
+  font-weight: 800;
+  color: var(--noir-text);
+}
+
+.subtitle {
+  margin-block-start: 3px;
+  font-size: var(--noir-fs-sm);
+  color: var(--noir-text-3);
+}
+
+.backButton {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 40px;
+  padding: 0 var(--noir-space-2);
+  border: 0;
+  background: transparent;
+  color: var(--noir-text-2);
+  font-family: var(--noir-font-fa);
+  font-size: var(--noir-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  border-radius: var(--noir-radius-s);
+}
+
+.backButton:active {
+  color: var(--noir-text);
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--noir-space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  align-items: stretch;
+}
+
+.main {
+  display: flex;
+  align-items: center;
+  gap: var(--noir-space-3);
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: var(--noir-space-4);
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.main:active {
+  background-color: rgba(255, 255, 255, 0.025);
+}
+
+.iconWrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background-color: var(--noir-accent-soft);
+  color: var(--noir-accent-strong);
+}
+
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.courseTitle {
+  font-size: var(--noir-fs-h2);
+  font-weight: 700;
+  color: var(--noir-text);
+}
+
+.meta {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--noir-fs-xs);
+  color: var(--noir-text-3);
+  max-width: 100%;
+}
+
+.countLine {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+  margin-block-start: 2px;
+}
+
+.countNum {
+  font-size: var(--noir-fs-sm);
+  font-weight: 700;
+  color: var(--noir-accent-strong);
+}
+
+.countText {
+  font-size: var(--noir-fs-xs);
+  color: var(--noir-text-3);
+}
+
+.chevron {
+  flex: 0 0 auto;
+  color: var(--noir-text-3);
+  opacity: 0.7;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: var(--noir-space-2) var(--noir-space-2) var(--noir-space-2) 0;
+  flex: 0 0 auto;
+}
+
+/* --- Detail ----------------------------------------------------------------- */
+
+.detailCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--noir-space-3);
+}
+
+.detailHead {
+  display: flex;
+  align-items: center;
+  gap: var(--noir-space-3);
+}
+
+.detailCopy {
+  min-width: 0;
+}
+
+.detailTitle {
+  font-size: var(--noir-fs-h1);
+  font-weight: 800;
+  color: var(--noir-text);
+}
+
+.detailEnglish {
+  font-size: var(--noir-fs-xs);
+  color: var(--noir-text-3);
+}
+
+.detailMeta,
+.detailNote {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--noir-fs-sm);
+  color: var(--noir-text-2);
+  line-height: 1.5;
+}
+
+.detailMeta {
+  color: #a9b6ab;
+}
+
+.detailNote {
+  color: var(--noir-text-3);
+}
+
+.section {
+  display: flex;
+  flex-direction: column;
+  gap: var(--noir-space-3);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: center;
+  gap: var(--noir-space-2);
+  padding: 0 var(--noir-space-1);
+}
+
+.sectionTitle {
+  font-size: var(--noir-fs-h2);
+  font-weight: 700;
+  color: var(--noir-text);
+}
+
+.count {
+  margin-inline-start: auto;
+  padding: 1px 8px;
+  border-radius: var(--noir-radius-pill);
+  font-size: var(--noir-fs-xs);
+  font-weight: 700;
+  color: var(--noir-text-2);
+  background-color: var(--noir-elevated);
+  border: 1px solid var(--noir-line-soft);
+}
+
+.taskList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}

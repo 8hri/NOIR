@@ -1,0 +1,24 @@
+.shell {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 100%;
+  width: 100%;
+}
+
+.main {
+  flex: 1 1 auto;
+  width: 100%;
+  max-width: var(--noir-maxw);
+  margin-inline: auto;
+  /* Bottom nav height + safe area + breathing room. */
+  padding-block-end: calc(
+    var(--noir-nav-h) + var(--noir-safe-bottom) + var(--noir-space-4)
+  );
+}
+
+@media (min-width: 768px) {
+  .main {
+    max-width: 640px;
+  }
+}

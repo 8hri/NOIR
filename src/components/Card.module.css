@@ -1,0 +1,34 @@
+.card {
+  background-color: var(--noir-card);
+  border: 1px solid var(--noir-line-soft);
+  border-radius: var(--noir-radius-l);
+  box-shadow: var(--noir-shadow-1);
+}
+
+.pad {
+  padding: var(--noir-space-4);
+}
+
+.compact {
+  padding: var(--noir-space-3);
+}
+
+.flush {
+  padding: 0;
+  /* Clip row backgrounds to the rounded corners. */
+  overflow: hidden;
+}
+
+.interactive {
+  cursor: pointer;
+  transition:
+    border-color var(--noir-duration) var(--noir-ease),
+    background-color var(--noir-duration) var(--noir-ease),
+    transform var(--noir-duration) var(--noir-ease);
+}
+
+.interactive:active {
+  transform: scale(0.985);
+  background-color: var(--noir-elevated);
+  border-color: var(--noir-line);
+}

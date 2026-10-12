@@ -1,0 +1,120 @@
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--noir-space-2);
+  padding: 0 var(--noir-space-4);
+  border: 1px solid transparent;
+  border-radius: var(--noir-radius);
+  background-color: transparent;
+  color: var(--noir-text);
+  font-family: var(--noir-font-fa);
+  font-size: var(--noir-fs-body);
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  transition:
+    background-color var(--noir-duration) var(--noir-ease),
+    border-color var(--noir-duration) var(--noir-ease),
+    color var(--noir-duration) var(--noir-ease),
+    transform var(--noir-duration) var(--noir-ease);
+}
+
+.button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* iOS-style tactile feedback */
+.button:active:not(:disabled) {
+  transform: scale(0.975);
+}
+
+.block {
+  width: 100%;
+}
+
+.icon {
+  flex: 0 0 auto;
+}
+
+.label {
+  display: inline-block;
+}
+
+/* --- Sizes ------------------------------------------------------------------ */
+
+.sm {
+  min-height: 34px;
+  padding: 0 var(--noir-space-3);
+  font-size: var(--noir-fs-sm);
+  border-radius: var(--noir-radius-s);
+}
+
+.md {
+  min-height: 44px;
+}
+
+.lg {
+  min-height: 50px;
+  font-size: var(--noir-fs-h2);
+  border-radius: var(--noir-radius-l);
+}
+
+/* --- Variants --------------------------------------------------------------- */
+
+.primary {
+  background-color: var(--noir-accent);
+  border-color: color-mix(in srgb, var(--noir-accent-strong) 60%, transparent);
+  color: #f6f3ea;
+  box-shadow: var(--noir-shadow-1);
+}
+
+.primary:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--noir-accent-strong) 82%, #000 18%);
+}
+
+.secondary {
+  background-color: var(--noir-elevated);
+  border-color: var(--noir-line-soft);
+  color: var(--noir-text);
+}
+
+.secondary:active:not(:disabled) {
+  background-color: var(--noir-elevated-2);
+}
+
+.ghost {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--noir-text-2);
+}
+
+.ghost:active:not(:disabled) {
+  background-color: rgba(255, 255, 255, 0.05);
+  color: var(--noir-text);
+}
+
+.subtle {
+  background-color: var(--noir-accent-soft);
+  border-color: transparent;
+  color: #b9c9bd;
+}
+
+.subtle:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--noir-accent-soft) 60%, #fff 6%);
+}
+
+.danger {
+  background-color: var(--noir-danger-soft);
+  border-color: color-mix(in srgb, var(--noir-danger) 45%, transparent);
+  color: #e5a298;
+}
+
+.danger:active:not(:disabled) {
+  background-color: color-mix(in srgb, var(--noir-danger) 26%, #000 10%);
+  color: #f0b8b0;
+}

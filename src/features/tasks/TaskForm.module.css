@@ -1,0 +1,131 @@
+.row {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0 var(--noir-space-4);
+}
+
+@media (min-width: 420px) {
+  .row {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.select {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px var(--noir-space-3);
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--noir-line-soft);
+  border-radius: var(--noir-radius);
+  color: var(--noir-text);
+  font-family: var(--noir-font-fa);
+  font-size: max(16px, var(--noir-fs-body));
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  /* Caret drawn with CSS so it works in RTL. */
+  background-image: linear-gradient(
+      45deg,
+      transparent 50%,
+      var(--noir-text-3) 50%
+    ),
+    linear-gradient(
+      135deg,
+      var(--noir-text-3) 50%,
+      transparent 50%
+    );
+  background-position:
+    calc(100% - 18px) 50%,
+    calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  transition: border-color var(--noir-duration) var(--noir-ease);
+}
+
+.select:hover {
+  border-color: var(--noir-line);
+}
+
+.select:focus-visible {
+  border-color: var(--noir-accent-ring);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--noir-accent-soft);
+}
+
+.select option {
+  background-color: var(--noir-card);
+  color: var(--noir-text);
+}
+
+/* --- Segmented control ------------------------------------------------------ */
+
+.segmented {
+  display: flex;
+  gap: 0;
+  padding: 3px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--noir-line-soft);
+  border-radius: var(--noir-radius);
+}
+
+.segButton {
+  flex: 1 1 0;
+  min-height: 38px;
+  padding: 0 var(--noir-space-2);
+  border: 0;
+  border-radius: calc(var(--noir-radius) - 4px);
+  background-color: transparent;
+  color: var(--noir-text-3);
+  font-family: var(--noir-font-fa);
+  font-size: var(--noir-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--noir-duration) var(--noir-ease),
+    color var(--noir-duration) var(--noir-ease);
+}
+
+.segButton:active {
+  background-color: rgba(255, 255, 255, 0.06);
+}
+
+.segActive {
+  background-color: var(--noir-elevated);
+  color: var(--noir-text);
+  box-shadow: var(--noir-shadow-1);
+}
+
+.prio-high.segActive {
+  color: #e5a298;
+  background-color: color-mix(in srgb, var(--noir-danger-soft) 70%, var(--noir-elevated) 30%);
+}
+
+.prio-medium.segActive {
+  color: #e3c28f;
+  background-color: color-mix(in srgb, var(--noir-warning-soft) 70%, var(--noir-elevated) 30%);
+}
+
+.prio-low.segActive {
+  color: #a3b6bf;
+  background-color: color-mix(in srgb, rgba(127, 143, 155, 0.16) 70%, var(--noir-elevated)  30%);
+}
+
+/* --- Hint ------------------------------------------------------------------- */
+
+.hint {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-block-start: var(--noir-space-3);
+  padding: var(--noir-space-3);
+  border-radius: var(--noir-radius);
+  background-color: var(--noir-accent-soft);
+  color: var(--noir-text-2);
+  font-size: var(--noir-fs-xs);
+  line-height: 1.5;
+}
+
+.hint svg {
+  flex: 0 0 auto;
+  color: var(--noir-accent-strong);
+}

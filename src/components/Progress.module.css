@@ -1,0 +1,44 @@
+.track {
+  position: relative;
+  display: flex;
+  align-items: center;
+  height: 22px;
+  border-radius: var(--noir-radius-pill);
+  background-color: rgba(0, 0, 0, 0.34);
+  border: 1px solid var(--noir-line-soft);
+  overflow: hidden;
+}
+
+.fill {
+  height: 100%;
+  border-radius: var(--noir-radius-pill);
+  background: linear-gradient(
+    90deg,
+    var(--noir-accent) 0%,
+    color-mix(in srgb, var(--noir-accent-strong) 70%, var(--noir-violet) 30%) 100%
+  );
+  /* RTL: progress grows from the right edge. */
+  margin-inline-start: auto;
+  transition: width var(--noir-duration-slow) var(--noir-ease);
+}
+
+/* No associated tasks: a single neutral hairline, not a fake 0% bar. */
+.fill[data-empty] {
+  width: 100%;
+  background: repeating-linear-gradient(
+    135deg,
+    rgba(255, 255, 255, 0.045) 0 6px,
+    transparent 6px 12px
+  );
+  border-radius: 0;
+}
+
+.value {
+  position: absolute;
+  inset-inline-start: var(--noir-space-3);
+  font-size: var(--noir-fs-xs);
+  font-weight: 700;
+  color: var(--noir-text-2);
+  letter-spacing: 0.02em;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}

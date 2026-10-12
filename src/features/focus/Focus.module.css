@@ -1,0 +1,335 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--noir-space-5);
+  padding: var(--noir-space-4) var(--noir-space-4) var(--noir-space-7);
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding-block-start: var(--noir-space-3);
+}
+
+.title {
+  font-size: var(--noir-fs-display);
+  font-weight: 800;
+  color: var(--noir-text);
+}
+
+.subtitle {
+  font-size: var(--noir-fs-sm);
+  color: var(--noir-text-3);
+}
+
+/* --- Timer card ------------------------------------------------------------- */
+
+.timerCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--noir-space-5);
+  align-items: center;
+  background:
+    radial-gradient(
+      120% 70% at 50% -10%,
+      var(--noir-violet-soft) 0%,
+      transparent 62%
+    ),
+    var(--noir-card);
+}
+
+/* --- Mode switch ------------------------------------------------------------- */
+
+.modeSwitch {
+  display: flex;
+  gap: 0;
+  width: 100%;
+  padding: 3px;
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--noir-line-soft);
+  border-radius: var(--noir-radius-pill);
+}
+
+.modeButton {
+  flex: 1 1 0;
+  min-height: 42px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  border: 0;
+  border-radius: var(--noir-radius-pill);
+  background-color: transparent;
+  color: var(--noir-text-3);
+  font-family: var(--noir-font-fa);
+  font-size: var(--noir-fs-sm);
+  font-weight: 600;
+  cursor: pointer;
+  transition:
+    background-color var(--noir-duration) var(--noir-ease),
+    color var(--noir-duration) var(--noir-ease);
+}
+
+.modeButton:active {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.modeEnglish {
+  font-size: 9px;
+  letter-spacing: 0.09em;
+  opacity: 0.7;
+}
+
+.modeActive {
+  background-color: var(--noir-elevated);
+  color: var(--noir-text);
+  box-shadow: var(--noir-shadow-1);
+}
+
+/* --- Dial --------------------------------------------------------------------- */
+
+.dial {
+  position: relative;
+  width: min(264px, 74vw);
+  aspect-ratio: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.ring {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(-1);
+}
+
+.ringTrack {
+  stroke: rgba(255, 255, 255, 0.07);
+  stroke-width: 7;
+}
+
+.ringFill {
+  stroke: var(--noir-accent-strong);
+  stroke-width: 7;
+  stroke-linecap: round;
+  filter: drop-shadow(0 0 8px var(--noir-accent-soft));
+  transition: stroke-dashoffset var(--noir-duration-slow) linear;
+}
+
+.dialContent {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  z-index: 1;
+}
+
+.modePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: var(--noir-radius-pill);
+  font-size: var(--noir-fs-xs);
+  font-weight: 600;
+  color: var(--noir-text-2);
+  background-color: rgba(255, 255, 255, 0.05);
+  border: 1px solid var(--noir-line-soft);
+}
+
+.liveDot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background-color: var(--noir-success);
+  box-shadow: 0 0 0 3px var(--noir-success-soft);
+  animation: pulse 1.8s var(--noir-ease) infinite;
+}
+
+.countdown {
+  font-size: clamp(2.5rem, 13vw, 3.5rem);
+  font-weight: 800;
+  line-height: 1;
+  color: var(--noir-text);
+  letter-spacing: 0.01em;
+}
+
+.dialHint {
+  font-size: var(--noir-fs-xs);
+  font-weight: 600;
+  color: var(--noir-text-3);
+}
+
+@keyframes pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.4;
+  }
+}
+
+/* --- Controls ----------------------------------------------------------------- */
+
+.controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--noir-space-3);
+  width: 100%;
+}
+
+.secondaryControls {
+  display: flex;
+  gap: var(--noir-space-3);
+}
+
+.secondaryControls > * {
+  flex: 1 1 0;
+}
+
+/* --- Link card ----------------------------------------------------------------- */
+
+.linkCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--noir-space-3);
+}
+
+.linkTitle {
+  font-size: var(--noir-fs-h2);
+  font-weight: 700;
+  color: var(--noir-text);
+}
+
+.linkHint {
+  margin-block-start: -4px;
+  font-size: var(--noir-fs-xs);
+  color: var(--noir-text-3);
+}
+
+.linkRow {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--noir-space-3);
+}
+
+@media (min-width: 420px) {
+  .linkRow {
+    grid-template-columns: 0.8fr 1.2fr;
+  }
+}
+
+.select {
+  width: 100%;
+  min-height: 46px;
+  padding: 8px var(--noir-space-3);
+  background-color: rgba(0, 0, 0, 0.3);
+  border: 1px solid var(--noir-line-soft);
+  border-radius: var(--noir-radius);
+  color: var(--noir-text);
+  font-family: var(--noir-font-fa);
+  font-size: max(16px, var(--noir-fs-body));
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+  background-image: linear-gradient(
+      45deg,
+      transparent 50%,
+      var(--noir-text-3) 50%
+    ),
+    linear-gradient(135deg, var(--noir-text-3) 50%, transparent 50%);
+  background-position: calc(100% - 18px) 50%, calc(100% - 13px) 50%;
+  background-size: 5px 5px, 5px 5px;
+  background-repeat: no-repeat;
+  transition: border-color var(--noir-duration) var(--noir-ease);
+}
+
+.select:hover {
+  border-color: var(--noir-line);
+}
+
+.select:focus-visible {
+  border-color: var(--noir-accent-ring);
+  outline: none;
+  box-shadow: 0 0 0 3px var(--noir-accent-soft);
+}
+
+.select option {
+  background-color: var(--noir-card);
+  color: var(--noir-text);
+}
+
+.activeLink {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: var(--noir-space-3);
+  border-radius: var(--noir-radius);
+  background-color: var(--noir-accent-soft);
+  color: #b9c9bd;
+  font-size: var(--noir-fs-xs);
+  line-height: 1.5;
+}
+
+.activeLink svg {
+  flex: 0 0 auto;
+  color: var(--noir-accent-strong);
+}
+
+/* --- Stat card ----------------------------------------------------------------- */
+
+.statCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--noir-space-2);
+}
+
+.statRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--noir-space-3);
+}
+
+.statLabel {
+  font-size: var(--noir-fs-sm);
+  font-weight: 600;
+  color: var(--noir-text-2);
+}
+
+.statValue {
+  font-size: var(--noir-fs-h1);
+  font-weight: 800;
+  color: var(--noir-accent-strong);
+}
+
+.statNote {
+  font-size: var(--noir-fs-xs);
+  color: var(--noir-text-3);
+}
+
+/* --- Data card ---------------------------------------------------------------- */
+
+.dataCard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--noir-space-3);
+}
+
+.dataTitle {
+  font-size: var(--noir-fs-h2);
+  font-weight: 700;
+  color: var(--noir-text);
+}
+
+.dataHint {
+  font-size: var(--noir-fs-xs);
+  color: var(--noir-text-3);
+  line-height: 1.55;
+}

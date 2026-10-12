@@ -1,0 +1,111 @@
+/* ============================================================================
+ * NOIR — Design tokens
+ * Cinematic dark palette. Violet ambient light is used sparingly.
+ * ========================================================================== */
+
+:root {
+  /* --- Surface ramp ------------------------------------------------------- */
+  --noir-bg: #0a0e0b;
+  --noir-bg-deep: #060807;
+  --noir-card: #161f18;
+  --noir-elevated: #212d23;
+  --noir-elevated-2: #283529;
+
+  /* --- Accents ------------------------------------------------------------- */
+  --noir-accent: #4a6050;
+  --noir-accent-strong: #5d7a63;
+  --noir-accent-soft: rgba(74, 96, 80, 0.16);
+  --noir-accent-ring: rgba(93, 122, 99, 0.55);
+
+  /* --- Violet ambient (sparingly) ----------------------------------------- */
+  --noir-violet: #6b5a8e;
+  --noir-violet-soft: rgba(107, 90, 142, 0.14);
+
+  /* --- Text ---------------------------------------------------------------- */
+  --noir-text: #f4efe3;
+  --noir-text-2: #c2bca8;
+  --noir-text-3: #8f8a79;
+
+  /* --- Lines ---------------------------------------------------------------- */
+  --noir-line: #30283c;
+  --noir-line-soft: rgba(48, 40, 60, 0.55);
+
+  /* --- Status ---------------------------------------------------------------- */
+  --noir-success: #6f9e7d;
+  --noir-success-soft: rgba(111, 158, 125, 0.15);
+  --noir-warning: #d9a85c;
+  --noir-warning-soft: rgba(217, 168, 92, 0.15);
+  --noir-danger: #c96a5f;
+  --noir-danger-soft: rgba(201, 106, 95, 0.15);
+
+  /* --- Priority -------------------------------------------------------------- */
+  --noir-prio-high: #c96a5f;
+  --noir-prio-medium: #d9a85c;
+  --noir-prio-low: #7f8f9b;
+
+  /* --- Typography ------------------------------------------------------------ */
+  --noir-font-fa: 'Vazirmatn', 'Inter', system-ui, -apple-system, 'Segoe UI',
+    Tahoma, sans-serif;
+  --noir-font-en: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
+
+  /* Type scale (mobile-first) */
+  --noir-fs-display: 1.625rem; /* 26 */
+  --noir-fs-h1: 1.375rem; /* 22 */
+  --noir-fs-h2: 1.125rem; /* 18 */
+  --noir-fs-body: 0.9375rem; /* 15 */
+  --noir-fs-sm: 0.8125rem; /* 13 */
+  --noir-fs-xs: 0.6875rem; /* 11 */
+  --noir-fs-numeric: 2.75rem; /* focus countdown */
+
+  --noir-lh-tight: 1.25;
+  --noir-lh-normal: 1.55;
+
+  --noir-tracking-en: 0.06em;
+
+  /* --- Spacing ---------------------------------------------------------------- */
+  --noir-space-1: 4px;
+  --noir-space-2: 8px;
+  --noir-space-3: 12px;
+  --noir-space-4: 16px;
+  --noir-space-5: 20px;
+  --noir-space-6: 24px;
+  --noir-space-7: 32px;
+  --noir-space-8: 40px;
+
+  /* --- Radius ----------------------------------------------------------------- */
+  --noir-radius-s: 8px;
+  --noir-radius: 12px;
+  --noir-radius-l: 18px;
+  --noir-radius-pill: 999px;
+
+  /* --- Layout ----------------------------------------------------------------- */
+  --noir-maxw: 480px;
+  --noir-nav-h: 62px;
+
+  /* iOS safe areas: fallbacks for browsers without env() support. */
+  --noir-safe-top: env(safe-area-inset-top, 0px);
+  --noir-safe-bottom: env(safe-area-inset-bottom, 0px);
+  --noir-home-indicator: 12px;
+
+  /* --- Motion ----------------------------------------------------------------- */
+  --noir-duration: 180ms;
+  --noir-duration-slow: 280ms;
+  --noir-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
+
+  /* --- Elevation -------------------------------------------------------------- */
+  --noir-shadow-1: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --noir-shadow-2: 0 8px 24px -8px rgba(0, 0, 0, 0.55);
+  --noir-shadow-3: 0 18px 48px -12px rgba(0, 0, 0, 0.7);
+
+  --noir-focus: 0 0 0 2px var(--noir-bg), 0 0 0 4px var(--noir-accent-ring);
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --noir-duration: 0ms;
+    --noir-duration-slow: 0ms;
+  }
+}

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover, maximum-scale=1"
+    />
+    <meta name="theme-color" content="#0A0E0B" />
+    <meta
+      name="description"
+      content="NOIR — داشبورد شخصی دانشگاه و پروژه‌ها؛ کارهای امروز در یک نگاه."
+    />
+
+    <!-- iOS standalone PWA -->
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="NOIR" />
+    <link rel="apple-touch-icon" href="/icons/apple-touch-icon-180.png" />
+
+    <!-- Standard favicon -->
+    <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/icons/icon-192.png" />
+
+    <title>NOIR — داشبورد دانشگاه و پروژه‌ها</title>
+
+    <style>
+      /* Startup style: paint the dark shell before React hydrates so the
+         launch is calm instead of a white flash. */
+      html,
+      body {
+        margin: 0;
+        background-color: #0a0e0b;
+        color: #f4efe3;
+      }
+      #root:empty::after {
+        content: 'NOIR';
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-size: 28px;
+        font-weight: 800;
+        letter-spacing: 0.32em;
+        color: rgba(244, 239, 227, 0.32);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

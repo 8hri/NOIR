@@ -1,0 +1,143 @@
+.row {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--noir-space-3);
+  padding: var(--noir-space-3) var(--noir-space-4);
+  border-block-end: 1px solid rgba(48, 40, 60, 0.34);
+  transition: background-color var(--noir-duration) var(--noir-ease);
+}
+
+.row:last-child {
+  border-block-end: none;
+}
+
+.row:active {
+  background-color: rgba(255, 255, 255, 0.022);
+}
+
+.toggle {
+  margin-block-start: 1px;
+  flex: 0 0 auto;
+}
+
+.toggleDone {
+  color: var(--noir-success) !important;
+  background-color: var(--noir-success-soft) !important;
+  border-color: color-mix(in srgb, var(--noir-success) 40%, transparent) !important;
+}
+
+.body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.titleButton {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  text-align: start;
+  cursor: pointer;
+  color: inherit;
+  font: inherit;
+  border-radius: 6px;
+}
+
+.title {
+  font-size: var(--noir-fs-body);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--noir-text);
+  /* Strike-through stays clean on the RTL baseline. */
+  text-decoration: none;
+}
+
+.done .title {
+  color: var(--noir-text-3);
+  text-decoration: line-through;
+  text-decoration-color: rgba(143, 138, 121, 0.7);
+}
+
+.chevron {
+  flex: 0 0 auto;
+  margin-block-start: 3px;
+  color: var(--noir-text-3);
+  opacity: 0.7;
+  /* In RTL, "forward" is to the left; ChevronLeft already points left. */
+  transform: scaleX(1);
+}
+
+.meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 8px;
+  border-radius: var(--noir-radius-pill);
+  font-size: var(--noir-fs-xs);
+  font-weight: 500;
+  color: var(--noir-text-3);
+  background-color: rgba(255, 255, 255, 0.04);
+  white-space: nowrap;
+}
+
+.chipSource {
+  color: #a9b6ab;
+}
+
+.chipOverdue {
+  color: #e5a298;
+  background-color: var(--noir-danger-soft);
+}
+
+.chipSep {
+  opacity: 0.5;
+}
+
+.description {
+  font-size: var(--noir-fs-sm);
+  color: var(--noir-text-3);
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  flex: 0 0 auto;
+  opacity: 0;
+  transition: opacity var(--noir-duration) var(--noir-ease);
+}
+
+/* Touch devices have no hover, so keep the actions always reachable there. */
+@media (hover: none) {
+  .actions {
+    opacity: 1;
+  }
+}
+
+@media (hover: hover) {
+  .row:hover .actions,
+  .row:focus-within .actions {
+    opacity: 1;
+  }
+}
+
+@media (max-width: 400px) {
+  .actions {
+    opacity: 1;
+  }
+}
