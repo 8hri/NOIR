@@ -20,6 +20,8 @@ import {
 import {
   parseDateValue,
   isValidDateValue,
+  toDateInputValue,
+  fromDateInputValue,
   toJalali,
   formatJalaliDate,
   daysUntil,
@@ -43,6 +45,12 @@ import {
   repairLinks,
   defaultAppData,
 } from '../src/lib/storage/validation.ts';
+import { applyTaskPatch } from '../src/lib/storage/appDataStore.ts';
+import {
+  normalizeFocusState,
+  completeFocusInterval,
+  resetFocusState,
+} from '../src/features/focus/focusStore.ts';
 
 // ---------------------------------------------------------------------------
 // Jalali calendar — cross-checked against ICU elsewhere (check-jalali.mjs);
@@ -344,4 +352,169 @@ test('incompleteTasks filters completed', () => {
     { ...base, id: 'b', status: 'complete' },
   ];
   assert.equal(incompleteTasks(tasks).length, 1);
+});
+
+function shiftDate(offset) {
+  const d = new Date();
+  d.setDate(d.getDate() + offset);
+  const y = d.getFullYear();
+  const m = String(d.getMonth() + 1).padStart(2, '0');
+  const day = String(d.getDate()).padStart(2, '0');
+  return `${y}-${m}-${day}`;
+}
+
+
+// ---------------------------------------------------------------------------
+// Bug-fix regression checks
+// ---------------------------------------------------------------------------
+
+test('toDateInputValue keeps native YYYY-MM-DD form', () => {
+  assert.equal(toDateInputValue('2026-10-13'), '2026-10-13');
+  assert.equal(toDateInputValue(undefined), '');
+  assert.equal(fromDateInputValue('2026-10-13'), '2026-10-13');
+});
+
+test('upcomingDeadlines is strictly future (no today, no overdue)', () => {
+  const today = todayValue();
+  const yesterday = shiftDate(-3);
+  const tomorrow = shiftDate(1);
+  const tasks = [
+    { ...base, id: 'overdue', deadline: yesterday },
+    { ...base, id: 'today', deadline: today },
+    { ...base, id: 'future', deadline: tomorrow },
+  ];
+  assert.deepEqual(upcomingDeadlines(tasks, 10).map((t) => t.id), ['future']);
+});
+
+test('completeFocusInterval records a completed Pomodoro with its link', () => {
+  const next = completeFocusInterval(
+    {
+      mode: 'focus',
+      status: 'running',
+      endsAt: 1,
+      completedFocusSessions: 2,
+      linkType: 'course',
+      linkId: 'c_1',
+      completedSessions: [],
+    },
+    '2026-10-13T00:00:00.000Z',
+  );
+  assert.equal(next.completedFocusSessions, 3);
+  assert.equal(next.completedSessions.length, 1);
+  assert.equal(next.completedSessions[0].linkType, 'course');
+  assert.equal(next.completedSessions[0].linkId, 'c_1');
+  assert.equal(next.linkType, undefined);
+  assert.equal(next.linkId, undefined);
+  assert.equal(next.mode, 'short-break');
+  assert.equal(next.status, 'idle');
+});
+
+test('completeFocusInterval on a break does not record a session', () => {
+  const next = completeFocusInterval({
+    mode: 'short-break',
+    status: 'running',
+    endsAt: 1,
+    completedFocusSessions: 2,
+    completedSessions: [],
+  });
+  assert.equal(next.completedFocusSessions, 2);
+  assert.equal((next.completedSessions || []).length, 0);
+});
+
+test('normalizeFocusState safely migrates legacy focus state', () => {
+  const raw = {
+    mode: 'focus',
+    status: 'running',
+    endsAt: Date.now() + 100000,
+    completedFocusSessions: 4,
+    linkType: 'project',
+    linkId: 'p_42',
+  };
+  const state = normalizeFocusState(raw);
+  assert.equal(state.linkType, 'project');
+  assert.equal(state.linkId, 'p_42');
+  assert.equal((state.completedSessions || []).length, 0);
+});
+
+test('normalizeFocusState records an away-completed session with its link', () => {
+  const raw = {
+    mode: 'focus',
+    status: 'running',
+    endsAt: Date.now() - 1000,
+    completedFocusSessions: 1,
+    linkType: 'task',
+    linkId: 't_9',
+    completedSessions: [],
+  };
+  const state = normalizeFocusState(raw);
+  assert.equal(state.completedFocusSessions, 2);
+  assert.equal((state.completedSessions || []).length, 1);
+  assert.equal(state.completedSessions[0].linkType, 'task');
+  assert.equal(state.completedSessions[0].linkId, 't_9');
+});
+
+test('normalizeFocusState drops malformed history entries', () => {
+  const raw = {
+    mode: 'focus',
+    status: 'idle',
+    completedFocusSessions: 0,
+    completedSessions: [{ bad: true }, { id: 'x', completedAt: '2026-10-13T00:00:00.000Z', durationMs: 1000 }],
+  };
+  const state = normalizeFocusState(raw);
+  assert.equal((state.completedSessions || []).length, 1);
+  assert.equal(state.completedSessions[0].id, 'x');
+});
+
+
+test('applyTaskPatch clears deadline and associations when omitted', () => {
+  const task = {
+    ...base,
+    id: 'e1',
+    deadline: '2026-10-10',
+    courseId: 'c1',
+    projectId: 'p1',
+    description: 'old',
+  };
+  const next = applyTaskPatch(task, { title: 'e1', priority: 'high' }, '2026-10-13T00:00:00.000Z');
+  assert.equal(next.deadline, undefined);
+  assert.equal(next.courseId, undefined);
+  assert.equal(next.projectId, undefined);
+  assert.equal(next.description, undefined);
+  assert.equal(next.priority, 'high');
+  assert.equal(next.updatedAt, '2026-10-13T00:00:00.000Z');
+});
+
+test('applyTaskPatch keeps a valid deadline and drops an invalid one', () => {
+  const task = { ...base, id: 'e2', deadline: '2026-10-10' };
+  const kept = applyTaskPatch(task, { title: 'e2', priority: 'medium', deadline: '2026-10-14' });
+  assert.equal(kept.deadline, '2026-10-14');
+  const dropped = applyTaskPatch(task, { title: 'e2', priority: 'medium', deadline: '2026-13-40' });
+  assert.equal(dropped.deadline, undefined);
+});
+
+test('parseAppData preserves a valid deadline across a storage round-trip', () => {
+  const out = parseAppData({
+    schemaVersion: 1,
+    tasks: [{ ...base, id: 't1', deadline: '2026-10-14' }],
+    courses: [],
+    projects: [],
+    preferences: {},
+  });
+  assert.equal(out.tasks[0].deadline, '2026-10-14');
+});
+
+
+test('resetFocusState does not create a completed Pomodoro record', () => {
+  const next = resetFocusState({
+    mode: 'focus',
+    status: 'running',
+    endsAt: Date.now() + 1000,
+    completedFocusSessions: 5,
+    linkType: 'course',
+    linkId: 'c_1',
+    completedSessions: [],
+  });
+  assert.equal(next.status, 'idle');
+  assert.equal(next.completedFocusSessions, 5);
+  assert.equal((next.completedSessions || []).length, 0);
 });

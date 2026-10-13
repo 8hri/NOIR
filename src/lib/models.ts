@@ -48,6 +48,18 @@ export interface Project {
 
 export type FocusMode = 'focus' | 'short-break';
 
+/** A persisted record of one completed Pomodoro interval. */
+export interface FocusSessionRecord {
+  id: ID;
+  /** When the interval finished (ISO-8601 UTC). */
+  completedAt: ISODateString;
+  /** Nominal duration of the completed interval, in ms. */
+  durationMs: number;
+  /** Optional association captured at completion time. */
+  linkType?: 'course' | 'project' | 'task';
+  linkId?: ID;
+}
+
 export interface FocusState {
   mode: FocusMode;
   status: 'running' | 'paused' | 'idle';
@@ -59,6 +71,8 @@ export interface FocusState {
   startedAt?: number;
   /** Number of completed focus sessions since the app was installed. */
   completedFocusSessions: number;
+  /** Completed focus-session history (newest first), where recorded. */
+  completedSessions?: FocusSessionRecord[];
   /** Optional association: exactly one of these is set at a time. */
   linkType?: 'course' | 'project' | 'task';
   linkId?: ID;

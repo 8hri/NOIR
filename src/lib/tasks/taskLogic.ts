@@ -120,7 +120,8 @@ export function nearestDeadline(tasks: Task[]): Task | null {
   });
 }
 
-/** Upcoming deadlines (today or later), excluding already-overdue items. */
+/** Upcoming deadlines (strictly after today), excluding overdue and today
+ *  items, which are already surfaced in the "today" view. */
 export function upcomingDeadlines(
   tasks: Task[],
   limit = 4,
@@ -128,7 +129,7 @@ export function upcomingDeadlines(
   return incompleteTasks(tasks)
     .filter((t) => {
       const diff = daysUntil(t.deadline);
-      return diff !== null && diff >= 0;
+      return diff !== null && diff > 0;
     })
     .sort((a, b) => {
       const aDiff = daysUntil(a.deadline) ?? 0;

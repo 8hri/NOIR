@@ -14,7 +14,7 @@ import type {
   Project,
   Task,
 } from '@/lib/models';
-import { nowISO } from '@/lib/dates';
+import { nowISO, isValidDateValue } from '@/lib/dates';
 import { storageRead, storageRemove, storageWrite } from './safeStorage';
 import {
   CURRENT_SCHEMA_VERSION,
@@ -151,7 +151,9 @@ export function useAppData(): AppDataStore {
         updatedAt: stamp,
       };
       applyOptional(task, 'description', input.description);
-      applyOptional(task, 'deadline', input.deadline);
+      if (input.deadline && isValidDateValue(input.deadline)) {
+        task.deadline = input.deadline.trim();
+      }
       applyOptional(task, 'courseId', input.courseId);
       applyOptional(task, 'projectId', input.projectId);
 
@@ -169,9 +171,7 @@ export function useAppData(): AppDataStore {
       return {
         ...prev,
         tasks: prev.tasks.map((t) =>
-          t.id === id
-            ? { ...t, ...cleanTaskPatch(patch), updatedAt: nowISO() }
-            : t,
+          t.id === id ? applyTaskPatch(t, patch) : t,
         ),
       };
     });
@@ -256,7 +256,9 @@ export function useAppData(): AppDataStore {
       updatedAt: stamp,
     };
     applyOptional(project, 'description', input.description);
-    applyOptional(project, 'deadline', input.deadline);
+    if (input.deadline && isValidDateValue(input.deadline)) {
+      project.deadline = input.deadline.trim();
+    }
 
     setData((prev) =>
       prev ? { ...prev, projects: [project, ...prev.projects] } : prev,
@@ -353,28 +355,44 @@ function stripProjectLink(task: Task): Task {
   return next;
 }
 
-function cleanTaskPatch(patch: TaskInput): Partial<Task> {
+export function cleanTaskPatch(patch: TaskInput): Partial<Task> {
   const out: Partial<Task> = {
     title: patch.title.trim(),
     priority: patch.priority,
   };
-  if (patch.description?.trim()) out.description = patch.description.trim();
-  if (patch.deadline) out.deadline = patch.deadline;
-  if (patch.courseId) out.courseId = patch.courseId;
-  if (patch.projectId) out.projectId = patch.projectId;
+  // Empty/missing values explicitly clear the optional field instead of
+  // silently retaining the previous value.
+  out.description = patch.description?.trim() || undefined;
+  out.deadline =
+    patch.deadline && isValidDateValue(patch.deadline)
+      ? patch.deadline.trim()
+      : undefined;
+  out.courseId = patch.courseId?.trim() || undefined;
+  out.projectId = patch.projectId?.trim() || undefined;
   return out;
+}
+
+export function applyTaskPatch(
+  task: Task,
+  patch: TaskInput,
+  stamp: string = nowISO(),
+): Task {
+  return { ...task, ...cleanTaskPatch(patch), updatedAt: stamp };
 }
 
 function cleanCoursePatch(patch: CourseInput): Partial<Course> {
   const out: Partial<Course> = { title: patch.title.trim() };
-  if (patch.instructor?.trim()) out.instructor = patch.instructor.trim();
-  if (patch.note?.trim()) out.note = patch.note.trim();
+  out.instructor = patch.instructor?.trim() || undefined;
+  out.note = patch.note?.trim() || undefined;
   return out;
 }
 
 function cleanProjectPatch(patch: ProjectInput): Partial<Project> {
   const out: Partial<Project> = { title: patch.title.trim() };
-  if (patch.description?.trim()) out.description = patch.description.trim();
-  if (patch.deadline) out.deadline = patch.deadline;
+  out.description = patch.description?.trim() || undefined;
+  out.deadline =
+    patch.deadline && isValidDateValue(patch.deadline)
+      ? patch.deadline.trim()
+      : undefined;
   return out;
 }

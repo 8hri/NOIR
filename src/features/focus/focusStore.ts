@@ -14,7 +14,7 @@
  */
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { FocusMode, FocusState, ID } from '@/lib/models';
+import type { FocusMode, FocusState, ID, FocusSessionRecord } from '@/lib/models';
 import { storageRead, storageWrite } from '@/lib/storage/safeStorage';
 
 const FOCUS_KEY = 'noir.focus.v1';
@@ -42,7 +42,44 @@ interface FocusSnapshot extends FocusState {
 }
 
 function defaultFocusState(): FocusSnapshot {
-  return { mode: 'focus', status: 'idle', completedFocusSessions: 0 };
+  return { mode: 'focus', status: 'idle', completedFocusSessions: 0, completedSessions: [] };
+}
+
+const VALID_LINK_TYPES = new Set(['course', 'project', 'task']);
+
+function makeFocusSessionId(): ID {
+  return `fs_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 10)}`;
+}
+
+function isFocusSessionRecord(value: unknown): value is FocusSessionRecord {
+  if (typeof value !== 'object' || value === null || Array.isArray(value)) return false;
+  const raw = value as Record<string, unknown>;
+  if (typeof raw.id !== 'string' || !/^[\w-]{1,64}$/.test(raw.id)) return false;
+  if (typeof raw.completedAt !== 'string') return false;
+  if (Number.isNaN(new Date(raw.completedAt).getTime())) return false;
+  if (typeof raw.durationMs !== 'number' || !Number.isFinite(raw.durationMs)) return false;
+  if (raw.linkType !== undefined && !VALID_LINK_TYPES.has(raw.linkType as string)) return false;
+  if (raw.linkId !== undefined && (typeof raw.linkId !== 'string' || !/^[\w-]{1,64}$/.test(raw.linkId))) {
+    return false;
+  }
+  return true;
+}
+
+function normalizeCompletedSessions(raw: unknown): FocusSessionRecord[] {
+  if (!Array.isArray(raw)) return [];
+  const out: FocusSessionRecord[] = [];
+  for (const item of raw) {
+    if (!isFocusSessionRecord(item)) continue;
+    out.push({
+      id: (item as FocusSessionRecord).id,
+      completedAt: (item as FocusSessionRecord).completedAt,
+      durationMs: (item as FocusSessionRecord).durationMs,
+      linkType: (item as FocusSessionRecord).linkType,
+      linkId: (item as FocusSessionRecord).linkId,
+    });
+    if (out.length >= 200) break;
+  }
+  return out;
 }
 
 function loadFocusState(): FocusSnapshot {
@@ -68,7 +105,9 @@ export function normalizeFocusState(raw: Partial<FocusSnapshot>): FocusSnapshot 
       ? Math.min(Math.floor(raw.completedFocusSessions), 9999)
       : 0;
 
-  const state: FocusSnapshot = { mode, status, completedFocusSessions };
+  const completedSessions = normalizeCompletedSessions(raw.completedSessions);
+
+  const state: FocusSnapshot = { mode, status, completedFocusSessions, completedSessions };
 
   if (
     raw.linkType === 'course' ||
@@ -89,8 +128,21 @@ export function normalizeFocusState(raw: Partial<FocusSnapshot>): FocusSnapshot 
         // Interval finished while the app was closed: count it and move on.
         state.status = 'idle';
         state.completedWhileAway = true;
-        state.completedFocusSessions =
-          mode === 'focus' ? completedFocusSessions + 1 : completedFocusSessions;
+        if (mode === 'focus') {
+          state.completedFocusSessions = completedFocusSessions + 1;
+          const session: FocusSessionRecord = {
+            id: makeFocusSessionId(),
+            completedAt: new Date(endsAt).toISOString(),
+            durationMs: FOCUS_DURATION_MS,
+            linkType: state.linkType,
+            linkId: state.linkId,
+          };
+          state.completedSessions = [session, ...(state.completedSessions ?? [])].slice(0, 200);
+        }
+        // Completed sessions are recorded in history; the active link is no
+        // longer applicable after an interval finishes.
+        state.linkType = undefined;
+        state.linkId = undefined;
         state.mode = mode === 'focus' ? 'short-break' : 'focus';
       } else {
         state.endsAt = endsAt;
@@ -125,14 +177,46 @@ function stripLink(state: FocusSnapshot): FocusSnapshot {
   return rest;
 }
 
-function advance(prev: FocusSnapshot): FocusSnapshot {
+export function completeFocusInterval(
+  prev: FocusSnapshot,
+  completedAt: string = new Date().toISOString(),
+): FocusSnapshot {
   const wasFocus = prev.mode === 'focus';
-  return {
+  const next: FocusSnapshot = {
     ...stripLink(prev),
     mode: wasFocus ? 'short-break' : 'focus',
     status: 'idle',
     completedFocusSessions:
       wasFocus ? prev.completedFocusSessions + 1 : prev.completedFocusSessions,
+    endsAt: undefined,
+    remainingMs: undefined,
+    startedAt: undefined,
+  };
+  if (wasFocus) {
+    const session: FocusSessionRecord = {
+      id: makeFocusSessionId(),
+      completedAt,
+      durationMs: FOCUS_DURATIONS.focus,
+      linkType: prev.linkType,
+      linkId: prev.linkId,
+    };
+    next.completedSessions = [session, ...(prev.completedSessions ?? [])].slice(
+      0,
+      200,
+    );
+  }
+  return next;
+}
+
+function advance(prev: FocusSnapshot): FocusSnapshot {
+  return completeFocusInterval(prev);
+}
+
+/** Reset an unfinished interval without recording a completed session. */
+export function resetFocusState(prev: FocusSnapshot): FocusSnapshot {
+  return {
+    ...prev,
+    status: 'idle',
     endsAt: undefined,
     remainingMs: undefined,
     startedAt: undefined,
@@ -239,13 +323,7 @@ export function useFocusTimer(): FocusApi {
 
   const reset = useCallback(() => {
     completedRef.current = false;
-    setState((prev) => ({
-      ...prev,
-      status: 'idle',
-      endsAt: undefined,
-      remainingMs: undefined,
-      startedAt: undefined,
-    }));
+    setState((prev) => resetFocusState(prev));
     setRemainingMs(duration);
   }, [duration]);
 

@@ -8,6 +8,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type { AppData, ID } from '@/lib/models';
+import { formatTimestamp } from '@/lib/dates';
 import {
   FOCUS_DURATIONS,
   FOCUS_MODE_ENGLISH,
@@ -109,9 +110,25 @@ export function Focus({ data }: FocusProps) {
   const circumference = 2 * Math.PI * RADIUS;
   const dashOffset = circumference * (1 - percent / 100);
 
-  const activeLinkLabel = state.linkId
-    ? linkOptions.find((o) => o.id === state.linkId)?.label
-    : undefined;
+  const resolveLinkName = (
+    linkType: LinkKind | undefined,
+    linkId: ID | undefined,
+  ): string | null => {
+    if (!linkType || !linkId) return null;
+    if (linkType === 'course') {
+      return data.courses.find((c) => c.id === linkId)?.title ?? null;
+    }
+    if (linkType === 'project') {
+      return data.projects.find((p) => p.id === linkId)?.title ?? null;
+    }
+    if (linkType === 'task') {
+      return data.tasks.find((t) => t.id === linkId)?.title ?? null;
+    }
+    return null;
+  };
+
+  const activeLinkName = resolveLinkName(state.linkType, state.linkId);
+  const activeLinkDeleted = Boolean(state.linkType && state.linkId && !activeLinkName);
 
   return (
     <div className={classes.page}>
@@ -285,15 +302,40 @@ export function Focus({ data }: FocusProps) {
               ))}
           </select>
         </div>
-        {activeLinkLabel ? (
+        {activeLinkName ? (
           <p className={classes.activeLink}>
             <TimerIcon size={13} strokeWidth={1.8} aria-hidden="true" />
             <span>
-              این جلسه به «{activeLinkLabel}» متصل است.
+              فوکوس روی «{activeLinkName}» در حال اجرا است.
             </span>
           </p>
-        ) : null}
+        ) : activeLinkDeleted ? (
+          <p className={classes.activeLink}>
+            <TimerIcon size={13} strokeWidth={1.8} aria-hidden="true" />
+            <span>پیوند حذف شده</span>
+          </p>
+        ) : (
+          <p className={classes.activeLink}>
+            <TimerIcon size={13} strokeWidth={1.8} aria-hidden="true" />
+            <span>فوکوس عمومی (بدون پیوند)</span>
+          </p>
+        )}
       </Card>
+
+      {timer.state.completedSessions && timer.state.completedSessions.length > 0 ? (
+        <Card padding="default" className={classes.statCard}>
+          <h2 className={classes.statLabel}>پومودوروهای تکمیل شده</h2>
+          <ul>
+            {timer.state.completedSessions.slice(0, 10).map((s) => (
+              <li key={s.id}>
+                <span>{resolveLinkName(s.linkType, s.linkId) ?? (s.linkId ? 'پیوند حذف شده' : 'فوکوس عمومی')}</span>
+                <span className="numeric"> — {formatTimestamp(s.completedAt)}</span>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      ) : null}
+
 
       <Card padding="compact" className={classes.statCard}>
         <div className={classes.statRow}>

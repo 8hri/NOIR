@@ -97,10 +97,14 @@ export function jalaliWeekday(value: DateValue | undefined | null): string {
   return JALALI_WEEKDAYS[date.getDay()]!;
 }
 
-/** `yyyy-mm-dd` → `mm/dd/yyyy` for `<input type="date">`. */
+/** Native `<input type="date">` value in canonical `YYYY-MM-DD` form. */
 export function toDateInputValue(value: DateValue | undefined | null): string {
+  // Native `<input type="date">` expects and returns `YYYY-MM-DD`, which is
+  // already our canonical `DateValue` form. Do NOT reformat it: any other
+  // shape is rejected by the browser and silently blanks the field, which
+  // previously made every deadline disappear on save.
   if (!isValidDateValue(value)) return '';
-  return value!.slice(5) + '/' + value!.slice(0, 4);
+  return value!;
 }
 
 /** `<input type="date">` (`yyyy-mm-dd`) → our `DateValue`, validated. */
