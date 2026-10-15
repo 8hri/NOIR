@@ -223,6 +223,26 @@ export function resetFocusState(prev: FocusSnapshot): FocusSnapshot {
   };
 }
 
+/**
+ * Skip the current interval without recording it as a completed session.
+ * A skip is *not* a completion: `completedFocusSessions` does not increment
+ * and no `FocusSessionRecord` is created. Only an interval that genuinely
+ * reaches its end fires the completion flow and earns a garden flower or
+ * reward. This keeps `completedFocusSessions` a truthful count of real
+ * work, which the milestone rewards depend on.
+ */
+export function skipFocusState(prev: FocusSnapshot): FocusSnapshot {
+  const wasFocus = prev.mode === 'focus';
+  return {
+    ...stripLink(prev),
+    mode: wasFocus ? 'short-break' : 'focus',
+    status: 'idle',
+    endsAt: undefined,
+    remainingMs: undefined,
+    startedAt: undefined,
+  };
+}
+
 export interface FocusApi {
   state: FocusSnapshot;
   remainingMs: number;
@@ -330,7 +350,7 @@ export function useFocusTimer(): FocusApi {
   const skip = useCallback(() => {
     completedRef.current = false;
     setState((prev) => {
-      const next = advance(prev);
+      const next = skipFocusState(prev);
       setRemainingMs(FOCUS_DURATIONS[next.mode]);
       return next;
     });

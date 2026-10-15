@@ -1,0 +1,124 @@
+.wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--noir-space-2);
+  padding-block: var(--noir-space-2);
+}
+
+.plant {
+  width: min(176px, 44vw);
+  height: auto;
+  display: block;
+}
+
+.stageLabel {
+  margin: 0;
+  font-size: var(--noir-fs-xs);
+  font-weight: 600;
+  color: var(--noir-text-2);
+  text-align: center;
+}
+
+.gardenRow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--noir-space-2);
+  min-height: 24px;
+  margin-block-start: var(--noir-space-1);
+}
+
+.garden {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 2px;
+  max-width: 280px;
+}
+
+.mini {
+  width: 20px;
+  height: 20px;
+  display: block;
+  animation: pop-in 0.5s var(--noir-ease) both;
+}
+
+.plus {
+  font-size: var(--noir-fs-sm);
+  font-weight: 700;
+  color: var(--noir-text-3);
+  line-height: 1;
+  opacity: 0.85;
+}
+
+/* --- Reward collection ---------------------------------------------------- */
+
+.collection {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--noir-space-3);
+  width: 100%;
+  margin-block-start: var(--noir-space-2);
+  padding-block-start: var(--noir-space-3);
+  border-top: 1px solid var(--noir-line-soft);
+}
+
+.collectionRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--noir-space-4);
+  max-width: 100%;
+}
+
+.reward {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.rewardIcon {
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
+.rewardName {
+  font-size: var(--noir-fs-xs);
+  font-weight: 600;
+  color: var(--noir-text-2);
+  white-space: nowrap;
+}
+
+.collectionHint {
+  margin: 0;
+  font-size: var(--noir-fs-xs);
+  color: var(--noir-text-3);
+  text-align: center;
+  line-height: 1.5;
+}
+
+.petals {
+  transition: transform var(--noir-duration-slow) var(--noir-ease);
+}
+
+@keyframes pop-in {
+  0% {
+    transform: scale(0);
+  }
+  70% {
+    transform: scale(1.15);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mini {
+    animation: none;
+  }
+}

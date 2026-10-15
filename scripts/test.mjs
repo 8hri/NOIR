@@ -50,7 +50,17 @@ import {
   normalizeFocusState,
   completeFocusInterval,
   resetFocusState,
+  skipFocusState,
 } from '../src/features/focus/focusStore.ts';
+import {
+  plantReveals,
+  growthStage,
+  stageLabel,
+  gardenCounts,
+  unlockedRewards,
+  nextMilestone,
+  REWARD_MILESTONES,
+} from '../src/lib/growth.ts';
 
 // ---------------------------------------------------------------------------
 // Jalali calendar — cross-checked against ICU elsewhere (check-jalali.mjs);
@@ -517,4 +527,232 @@ test('resetFocusState does not create a completed Pomodoro record', () => {
   assert.equal(next.status, 'idle');
   assert.equal(next.completedFocusSessions, 5);
   assert.equal((next.completedSessions || []).length, 0);
+});
+
+test('skipFocusState while running does not count a completed focus', () => {
+  const next = skipFocusState({
+    mode: 'focus',
+    status: 'running',
+    endsAt: Date.now() + 1000,
+    completedFocusSessions: 5,
+    linkType: 'course',
+    linkId: 'c_1',
+    completedSessions: [],
+  });
+  // Navigation still advances to the break.
+  assert.equal(next.mode, 'short-break');
+  assert.equal(next.status, 'idle');
+  // ...but no completion is recorded.
+  assert.equal(next.completedFocusSessions, 5);
+  assert.equal((next.completedSessions || []).length, 0);
+  assert.equal(next.endsAt, undefined);
+  assert.equal(next.remainingMs, undefined);
+  assert.equal(next.linkType, undefined);
+  assert.equal(next.linkId, undefined);
+});
+
+test('skipFocusState while idle does not count as a completion', () => {
+  const next = skipFocusState({
+    mode: 'focus',
+    status: 'idle',
+    completedFocusSessions: 3,
+    completedSessions: [],
+  });
+  assert.equal(next.completedFocusSessions, 3);
+  assert.equal((next.completedSessions || []).length, 0);
+  assert.equal(next.status, 'idle');
+});
+
+test('skipping a break advances to focus without counting', () => {
+  const next = skipFocusState({
+    mode: 'short-break',
+    status: 'running',
+    endsAt: Date.now() + 1000,
+    completedFocusSessions: 4,
+    completedSessions: [],
+  });
+  assert.equal(next.mode, 'focus');
+  assert.equal(next.completedFocusSessions, 4);
+  assert.equal((next.completedSessions || []).length, 0);
+});
+
+test('skipFocusState never adds or removes an existing history record', () => {
+  const before = [
+    { id: 'fs_a', completedAt: '2026-01-01T00:00:00.000Z', durationMs: 1500000 },
+  ];
+  const next = skipFocusState({
+    mode: 'focus',
+    status: 'running',
+    endsAt: Date.now() + 1,
+    completedFocusSessions: 1,
+    completedSessions: before,
+  });
+  assert.equal(next.completedFocusSessions, 1);
+  assert.equal((next.completedSessions || []).length, 1);
+  assert.equal((next.completedSessions || [])[0].id, 'fs_a');
+});
+
+// ---------------------------------------------------------------------------
+// Growth plant — deterministic mapping of focus progress to plant reveals.
+// ---------------------------------------------------------------------------
+
+test('growth: everything is asleep at progress 0', () => {
+  const r = plantReveals(0);
+  assert.equal(r.stem, 0);
+  assert.equal(r.leafLeft, 0);
+  assert.equal(r.leafRight, 0);
+  assert.equal(r.bud, 0);
+  assert.equal(r.bloom, 0);
+});
+
+test('growth: full bloom happens exactly at progress 1', () => {
+  const r = plantReveals(1);
+  assert.equal(r.stem, 1);
+  assert.equal(r.bloom, 1);
+  assert.equal(r.bud, 1);
+});
+
+test('growth: reveal windows are monotonic (later parts appear later)', () => {
+  const at0 = plantReveals(0.7);
+  assert.ok(at0.stem >= at0.leafLeft);
+  assert.ok(at0.leafLeft >= at0.leafRight);
+  assert.ok(at0.leafRight >= at0.bud);
+  assert.ok(at0.bud >= at0.bloom);
+});
+
+test('growth: progress is clamped outside [0,1]', () => {
+  assert.equal(plantReveals(-0.5).stem, 0);
+  assert.equal(plantReveals(2).bloom, 1);
+});
+
+test('growth: stage labels follow progress', () => {
+  assert.equal(growthStage(0), 'seed');
+  assert.equal(growthStage(0.4), 'rising');
+  assert.equal(growthStage(0.7), 'bud');
+  assert.equal(growthStage(1), 'bloom');
+  assert.ok(stageLabel(1).length > 0);
+});
+
+test('growth: garden caps flowers and reports the remainder', () => {
+  assert.deepEqual(gardenCounts(0), { full: 0, plus: 0 });
+  assert.deepEqual(gardenCounts(3), { full: 3, plus: 0 });
+  assert.deepEqual(gardenCounts(8), { full: 8, plus: 0 });
+  assert.deepEqual(gardenCounts(20), { full: 8, plus: 12 });
+});
+
+// ---------------------------------------------------------------------------
+// Growth stage boundaries — label should match the visual reveal windows.
+// ---------------------------------------------------------------------------
+
+test('growth: stage label matches the visual reveal boundaries', () => {
+  assert.equal(growthStage(0.0), 'seed');
+  assert.equal(growthStage(0.049), 'seed');
+  assert.equal(growthStage(0.05), 'sprout');
+  assert.equal(growthStage(0.39), 'sprout');
+  assert.equal(growthStage(0.4), 'rising');
+  assert.equal(growthStage(0.639), 'rising');
+  assert.equal(growthStage(0.64), 'bud');
+  assert.equal(growthStage(0.839), 'bud');
+  assert.equal(growthStage(0.84), 'bloom');
+  assert.equal(growthStage(1), 'bloom');
+});
+
+// ---------------------------------------------------------------------------
+// Milestone rewards — pure, deterministic, monotonic derivation.
+// ---------------------------------------------------------------------------
+
+test('rewards: nothing unlocked before the first threshold', () => {
+  assert.deepEqual(unlockedRewards(0), []);
+  assert.deepEqual(unlockedRewards(9), []);
+});
+
+test('rewards: each reward unlocks exactly at its threshold', () => {
+  assert.deepEqual(unlockedRewards(10), ['golden-bloom']);
+  assert.deepEqual(unlockedRewards(14), ['golden-bloom']);
+  assert.deepEqual(unlockedRewards(15), ['golden-bloom', 'violet-bloom']);
+  assert.deepEqual(unlockedRewards(24), ['golden-bloom', 'violet-bloom']);
+  assert.deepEqual(unlockedRewards(25), [
+    'golden-bloom',
+    'violet-bloom',
+    'focus-tree',
+  ]);
+  assert.deepEqual(unlockedRewards(49), [
+    'golden-bloom',
+    'violet-bloom',
+    'focus-tree',
+  ]);
+  assert.deepEqual(unlockedRewards(50), [
+    'golden-bloom',
+    'violet-bloom',
+    'focus-tree',
+    'golden-garden',
+  ]);
+});
+
+test('rewards: monotonic — a reward is never lost as sessions grow', () => {
+  let prev = [];
+  for (let n = 0; n <= 60; n++) {
+    const now = unlockedRewards(n);
+    for (const id of prev) {
+      assert.ok(now.includes(id), `reward ${id} lost at ${n}`);
+    }
+    prev = now;
+  }
+});
+
+test('rewards: deterministic and stable above the maximum', () => {
+  assert.deepEqual(unlockedRewards(60), unlockedRewards(50));
+  assert.deepEqual(unlockedRewards(9999), unlockedRewards(50));
+});
+
+test('rewards: negative/NaN/invalid counts clamp safely and never unlock', () => {
+  assert.deepEqual(unlockedRewards(-5), []);
+  assert.deepEqual(unlockedRewards(-1), []);
+  assert.deepEqual(unlockedRewards(Number.NaN), []);
+  // Fractional counts floor to a whole session below the threshold.
+  assert.deepEqual(unlockedRewards(9.9), []);
+  assert.deepEqual(unlockedRewards(10.9), ['golden-bloom']);
+  // +Infinity means "everything unlocked".
+  assert.deepEqual(unlockedRewards(Number.POSITIVE_INFINITY), unlockedRewards(50));
+});
+
+test('rewards: nextMilestone returns the nearest unearned target', () => {
+  assert.deepEqual(nextMilestone(0), {
+    amount: 10,
+    id: 'golden-bloom',
+    label: 'گل طلایی',
+    remaining: 10,
+  });
+  assert.deepEqual(nextMilestone(9), {
+    amount: 10,
+    id: 'golden-bloom',
+    label: 'گل طلایی',
+    remaining: 1,
+  });
+  assert.deepEqual(nextMilestone(15), {
+    amount: 25,
+    id: 'focus-tree',
+    label: 'درختچهٔ تمرکز',
+    remaining: 10,
+  });
+  assert.deepEqual(nextMilestone(49), {
+    amount: 50,
+    id: 'golden-garden',
+    label: 'باغ زرین',
+    remaining: 1,
+  });
+  assert.equal(nextMilestone(50), null);
+  assert.equal(nextMilestone(500), null);
+});
+
+test('rewards: milestone table is ascending and unique', () => {
+  const amounts = REWARD_MILESTONES.map((m) => m.amount);
+  for (let i = 1; i < amounts.length; i++) {
+    assert.ok(amounts[i] > amounts[i - 1]);
+  }
+  assert.equal(new Set(amounts).size, amounts.length);
+  assert.equal(
+    new Set(REWARD_MILESTONES.map((m) => m.id)).size,
+    REWARD_MILESTONES.length,
+  );
 });

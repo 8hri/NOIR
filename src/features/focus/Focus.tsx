@@ -15,6 +15,7 @@ import {
   FOCUS_MODE_LABEL,
   useFocusTimer,
 } from './focusStore';
+import { Growth } from './Growth';
 import { useDataClear } from '@/features/settings/useDataClear';
 import { Button } from '@/components/Button';
 import { Card } from '@/components/Card';
@@ -109,6 +110,16 @@ export function Focus({ data }: FocusProps) {
   );
   const circumference = 2 * Math.PI * RADIUS;
   const dashOffset = circumference * (1 - percent / 100);
+
+  // The plant grows only through a *focus* interval; after a focus completes
+  // (mode flips to short-break) it holds in full bloom. A break with no
+  // completed session stays a dormant seed.
+  const growth =
+    state.mode === 'focus'
+      ? timer.progress
+      : state.completedFocusSessions > 0
+        ? 1
+        : 0;
 
   const resolveLinkName = (
     linkType: LinkKind | undefined,
@@ -262,6 +273,13 @@ export function Focus({ data }: FocusProps) {
             </Button>
           </div>
         </div>
+      </Card>
+
+      <Card padding="default" className={classes.growthCard}>
+        <p className={classes.growthLabel}>
+          <span className="lat">Garden</span> — رشد با تمرکز
+        </p>
+        <Growth progress={growth} completedSessions={state.completedFocusSessions} />
       </Card>
 
       <Card padding="default" className={classes.linkCard}>

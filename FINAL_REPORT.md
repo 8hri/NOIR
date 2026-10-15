@@ -46,6 +46,12 @@ Personal university + project dashboard. Persian RTL PWA. No backend, no auth, n
 - Persisted to `noir.focus.v1` so it recovers across navigation and app reopen
 - In-app completion message + next action when a session ends while the app is active
 - Does **not** claim background running or iOS notifications
+- **Focus Garden** — a plant that grows live with the focus interval (seed → sprout → stem → leaves → bud → full bloom), driven deterministically by `progress`, plus a garden row of one mini-flower per completed session. Purely inline SVG + CSS, no assets; respects `prefers-reduced-motion`; the plant is at the exact stage the timer has reached even after the app is backgrounded and reopened.
+- **Milestone rewards (گنجینهٔ تمرکز)** — collectible special plants/flowers unlock at 10, 15, 25 and 50 *genuinely completed* focus sessions (گل طلایی، شکوفهٔ بنفش، درختچهٔ تمرکز، باغ زرین). Unlocks are a pure function of the persisted session count (`unlockedRewards`), so they are idempotent, deterministic, monotonic and survive restarts with no extra persistence or migration. Only earned rewards render — no empty locked placeholders — and a one-line Persian hint shows progress toward the next milestone (<b>N جلسه تا …</b>) or a completion message once all are unlocked. The 8-flower row and `+N` overflow are unchanged.
+- **Completion integrity** — `skipFocusState` replaces the old behaviour where skipping an interval counted as a completed session. Skipping (running or idle) no longer increments `completedFocusSessions` or writes a `FocusSessionRecord`; only an interval that genuinely reaches its end is counted. `completedFocusSessions` therefore reflects real work, which the milestone rewards depend on.
+
+### Growth labels
+- The `growthStage` boundaries were aligned to the `plantReveals` reveal windows (stem 0.05, leaves 0.40, bud 0.64, bloom 0.84), so the on-screen stage label switches exactly when the matching visual appears; the previous 0.84/0.85 mismatch was removed. Pacing is unchanged.
 
 ### Tasks (shared model + shared form)
 - Fields: `id`, `title` (required), optional `description`, optional `deadline`, `priority` (low/medium/high), `status`, optional `courseId`, optional `projectId`, `createdAt`, `updatedAt`
@@ -130,13 +136,14 @@ NOIR/
     │   └── (each with .module.css)
     ├── features/
     │   ├── dashboard/   Dashboard.tsx / .module.css
-    │   ├── focus/       Focus.tsx / focusStore.ts / .module.css
+    │   ├── focus/       Focus.tsx / focusStore.ts / Growth.tsx / Growth.module.css / .module.css
     │   ├── projects/    Projects.tsx / ProjectForm.tsx / .module.css
     │   ├── settings/    useDataClear.ts
     │   ├── tasks/       TaskForm.tsx / .module.css
     │   └── university/  University.tsx / CourseForm.tsx / .module.css
     ├── lib/
     │   ├── models.ts
+    │   ├── growth.ts
     │   ├── dates/       index.ts, jalali.ts
     │   ├── storage/     appDataStore.ts, safeStorage.ts, validation.ts
     │   └── tasks/       taskLogic.ts
@@ -179,9 +186,9 @@ npm run icons
 | Command | Result |
 |---|---|
 | `npm run typecheck` | **Pass** — exit 0, no errors |
-| `npm run build` | **Pass** — `✓ built in 13.07s`, PWA generated |
-| `npm test` | **29 / 29 pass** (0 fail, 0 skip) |
-| Production precache | 29 entries / 716.69 KiB |
+| `npm run build` | **Pass** — `✓ built in 1.87s`, PWA generated |
+| `npm test` | **58 / 58 pass** (0 fail, 0 skip) — includes growth/reward + skip-integrity tests |
+| Production precache | 29 entries / 728.83 KiB |
 | `dist/` size | 1.2 MB total |
 
 Build output highlights:
@@ -201,7 +208,7 @@ Build output highlights:
 
 1. **Focus timer is not a background timer.** The countdown is derived from an absolute `endsAt` timestamp, so it is correct after the app is backgrounded and reopened. However, on iOS Safari the web app can be suspended, so no completion event fires while suspended. This is by design and matches the spec. No notification permission is requested.
 
-2. **No unit tests for React components.** The 29 tests cover pure logic (Jalali conversion, DateValue parsing, task sorting/selection, project progress, storage validation). UI behavior was verified manually in a real browser at 375 px, not with component tests.
+2. **No unit tests for React components.** The 58 tests cover pure logic (Jalali conversion, DateValue parsing, task sorting/selection, project progress, storage validation, growth/reward derivation, and focus-skip integrity). UI behavior was verified manually in a real browser at 375 px, not with component tests.
 
 3. **Jalali conversion is validated for 1900–2100.** The integer algorithm is correct across that range (verified day-by-day for 60 years against ICU). Years outside that window are not guaranteed.
 
